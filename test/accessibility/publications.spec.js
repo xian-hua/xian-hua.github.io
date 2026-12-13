@@ -4,7 +4,18 @@ for (const width of [1366, 390]) {
   test(`verified publication updates at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/publications/", { waitUntil: "networkidle" });
-    await expect(page.locator(".publications .title")).toHaveCount(23);
+    await expect(page.locator(".publications .title")).toHaveCount(26);
+
+    const jsac = page.locator("#yu2026adapsi");
+    await expect(jsac.locator(".title")).toHaveText("AdaPSI-Net: Prompt-Conditioned Multi-Rate Phase-Shift Information Compression for IRS Systems");
+    await expect(jsac.locator(".author em")).toHaveText("Xianhua Yu");
+    await expect(jsac.locator('a[href="https://doi.org/10.1109/JSAC.2026.3758538"]')).toBeVisible();
+    const iot = page.locator("#zhang2026lawns");
+    await expect(iot.locator(".title")).toHaveText("When Backscatter-assisted ISAC Meets LAWNs: Joint Beamforming and UAV Trajectory Design");
+    await expect(iot.locator('a[href="https://doi.org/10.1109/JIOT.2026.3757000"]')).toBeVisible();
+    const workshop = page.locator("#qin2026efficient");
+    await expect(workshop.locator(".periodical").first()).toContainText("ICCC Workshops), pp. 147–152, Aug 2026");
+    await expect(workshop.locator('a[href="https://doi.org/10.1109/ICCCWorkshops70794.2026.11797254"]')).toBeVisible();
 
     const wcl = page.locator("#wu2026block");
     await expect(wcl).toHaveCount(1);
@@ -71,7 +82,6 @@ for (const width of [1366, 390]) {
       const news = page.locator(".news");
       await expect(news.locator("td").first()).toBeVisible();
       await expect(news.locator("td a")).toHaveCount(0);
-      await expect(news.getByText("IEEE Journal on Selected Areas in Communications", { exact: true })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
       if (route === "/") {
         await expect(news.locator("tr")).toHaveCount(3);
@@ -79,6 +89,12 @@ for (const width of [1366, 390]) {
         await expect(page.getByRole("link", { name: "View all news" })).toHaveAttribute("href", "/news/");
         await page.screenshot({ path: test.info().outputPath(`home-${width}.png`), fullPage: true });
       } else {
+        const network = news.locator("tr").filter({ hasText: "Movable-Antenna Empowered Backscatter ISAC" });
+        await expect(network.locator("th")).toHaveText("Dec 2026");
+        await expect(network.locator("td")).toHaveText(
+          "Our paper “Movable-Antenna Empowered Backscatter ISAC: Toward Geometry-Adaptive, Low-Power Networks” has been accepted for publication in IEEE Network."
+        );
+        await expect(news.getByText("IEEE Journal on Selected Areas in Communications", { exact: true })).toBeVisible();
         const wcl = news.locator("tr").filter({ hasText: "Block-Correlation-Based Outage Analysis" });
         await expect(wcl.locator("th")).toHaveText("Aug 2026");
         await expect(news).toContainText("UAV-Assisted Anti-Jamming Relay Design for Reliable Federated Learning in Mobile Networks");
